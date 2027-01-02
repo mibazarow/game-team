@@ -1,0 +1,117 @@
+# ================= macOS =================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+.TemporaryItems/
+.DocumentRevisions-V100/
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB/
+.AppleDesktop/
+
+# ================= Windows =================
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.url
+*.stackdump
+
+# Visual Studio / Windows IDE
+.vs/
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.ipch
+*.aps
+*.user
+
+# ================= Linux =================
+.directory
+.Trash-*
+
+# ================= Godot 4 =================
+# Кэш и импорт редактора
+.godot/
+.import/
+*.translation
+
+# Настройки экспорта (могут содержать пути/секреты)
+export_presets.cfg
+export.cfg
+
+# Mono / C#
+.mono/
+data_*/
+mono_crash.*.json
+*.csproj.user
+
+# ================= Сборки и экспорты =================
+/build/
+/builds/
+/dist/
+/out/
+/export/
+/exports/
+/release/
+/releases/
+*.exe
+*.pck
+*.apk
+*.aab
+*.ipa
+*.dmg
+*.msi
+*.app
+*.x86_64
+*.x86_32
+*.arm64
+*.wasm
+*.pdb
+*.dSYM/
+*.debug
+*.console.exe
+
+# ================= IDE и редакторы =================
+.vscode/
+.idea/
+.history/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ================= Инструменты и окружения =================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+node_modules/
+*.log
+*.tmp
+
+# ================= Секреты и локальные конфиги =================
+.env
+.env.*
+!.env.example
+*.pem
+id_rsa
+id_ed25519
+
+# ================= DVC =================
+# Основные правила уже лежат в .dvc/.gitignore;
+# здесь — страховка для локальных файлов.
+.dvc/cache/
+.dvc/tmp/
+.dvc/config.local
+# Тяжёлые ассеты в arts/ игнорируются точечно в arts/**/.gitignore
+# (DVC-указатели *.dvc и исходники *.pipe остаются в git).
