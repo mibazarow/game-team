@@ -1,0 +1,5 @@
+outs:
+- md5: aa5be3ed728d7141bfa2d21e7e022ffa
+  size: 59783316
+  hash: md5
+  path: model.glb

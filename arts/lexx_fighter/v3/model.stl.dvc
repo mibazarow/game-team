@@ -1,0 +1,5 @@
+outs:
+- md5: f8af5d0c04b8b0a0690efa492399f2eb
+  size: 34996584
+  hash: md5
+  path: model.stl

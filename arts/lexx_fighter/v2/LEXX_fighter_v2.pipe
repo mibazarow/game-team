@@ -1,0 +1,251 @@
+# LEXX biomechanical space fighter v2 — close to the concept art.
+# Axes: nose +Y, right wing +X, up +Z. Units: metres.
+
+# ================= helpers =================
+def ell(y, rx, rz, zc=0, n=0.72) = [
+  (rx * (abs(cos(radians(a))) ** n) * (1 if cos(radians(a)) >= 0 else -1), y,
+   zc + rz * (abs(sin(radians(a))) ** n) * (1 if sin(radians(a)) >= 0 else -1))
+  for a in range(0, 360, 15)]
+
+# ================= HULL =================
+hull = loft([ell(-3.30, 0.25, 0.17, 0.02), ell(-2.65, 0.42, 0.29, 0.03), ell(-1.75, 0.60, 0.41, 0.04),
+             ell(-0.75, 0.74, 0.47, 0.05), ell(0.35, 0.77, 0.47, 0.04), ell(1.35, 0.71, 0.44, 0.02),
+             ell(2.15, 0.59, 0.38, 0.0), ell(2.80, 0.45, 0.30, -0.03), ell(3.30, 0.34, 0.24, -0.04),
+             ell(3.42, 0.32, 0.22, -0.04)], segs=32)
+  | smooth(28)
+  | mat("steel", color="#3d4857", metallic=0.6, roughness=0.48, wear=0.65, dirt=0.55, rough_var=0.4)
+
+# nose end cap ring + dark sensor port
+nose_ring = torus(0.235, 0.045, segs=36, rings=10) | rot(90, 0, 0) | move(0, 3.43, -0.04)
+  | mat("steel", color="#58657a", metallic=0.9, roughness=0.26)
+nose_port = cyl(0.21, 0.05, axis=y) | move(0, 3.445, -0.04)
+  | mat("steel", color="#0c1016", metallic=0.4, roughness=0.3)
+nose_bolt = torus(0.11, 0.025, segs=24, rings=8) | rot(90, 0, 0) | move(0, 3.475, -0.04)
+  | mat("steel", color="#3b4554", metallic=0.8, roughness=0.3)
+
+# ================= ARMOR PLATES ON HULL =================
+# raised flank armor slabs
+flank1 = box(0.10, 1.35, 0.36) | bevel(vertical, 0.05, segs=3) | rot(0, -13, 0) | move(0.66, 0.20, 0.10)
+  | mirror(x) | mat("steel", color="#35404e", metallic=0.66, roughness=0.42, wear=0.45, dirt=0.35)
+flank2 = box(0.09, 0.90, 0.30) | bevel(vertical, 0.045, segs=3) | rot(0, -20, 0) | rot(-9, 0, 0) | move(0.63, 1.25, 0.04)
+  | mirror(x) | mat("steel", color="#35404e", metallic=0.66, roughness=0.42, wear=0.45, dirt=0.35)
+flank3 = box(0.09, 0.90, 0.30) | bevel(vertical, 0.045, segs=3) | rot(0, -17, 0) | rot(-4, 0, 0) | move(0.60, -0.95, 0.10)
+  | mirror(x) | mat("steel", color="#35404e", metallic=0.66, roughness=0.42, wear=0.45, dirt=0.35)
+
+# dorsal chitin/armor segments between canopy and tail
+plate1 = box(0.68, 0.62, 0.13) | bevel(top_rim, 0.08, segs=3) | rot(-6, 0, 0) | move(0, 0.62, 0.46)
+plate2 = box(0.62, 0.58, 0.12) | bevel(top_rim, 0.08, segs=3) | rot(-3, 0, 0) | move(0, 0.00, 0.485)
+plate3 = box(0.52, 0.52, 0.11) | bevel(top_rim, 0.07, segs=3) | rot(0, 0, 0) | move(0, -0.62, 0.48)
+plate4 = box(0.38, 0.46, 0.10) | bevel(top_rim, 0.06, segs=3) | move(0, -1.24, 0.45)
+carapace = join(plate1, plate2, plate3, plate4)
+  | mat("steel", color="#1a2029", metallic=0.55, roughness=0.34, clearcoat=0.25, wear=0.3, dirt=0.3)
+
+# dorsal vent slots (dark)
+vent = join(box(0.05, 0.34, 0.03, at=[(-0.18 + 0.12 * i, 0.62, 0.527) for i in range(4)]),
+            box(0.05, 0.30, 0.03, at=[(-0.15 + 0.10 * i, 0.00, 0.548) for i in range(4)]))
+  | mat("steel", color="#070a0f", metallic=0.3, roughness=0.6)
+
+# hull panel seam rings (dark grooves)
+def seamring(y, rx, rz, zc=0.03) = torus(0.5, 0.014, segs=48, rings=6) | rot(90, 0, 0) | scale(2 * (rx + 0.008), 1, 2 * (rz + 0.008)) | move(0, y, zc)
+hull_seams = join(seamring(1.06, 0.735, 0.455, 0.03), seamring(-0.20, 0.765, 0.47, 0.04),
+                  seamring(-1.35, 0.665, 0.44, 0.04), seamring(2.58, 0.51, 0.33, -0.02))
+  | mat("steel", color="#0f141c", metallic=0.5, roughness=0.55)
+# side vent slots near canopy
+side_vents = join(box(0.035, 0.16, 0.025, at=[(0.668, 1.46, 0.16 - 0.055 * i) for i in range(3)]),
+                  box(0.035, 0.12, 0.022, at=[(0.668, 1.25, 0.08 - 0.05 * i) for i in range(2)]))
+  | mirror(x) | mat("steel", color="#070a0f", metallic=0.3, roughness=0.6)
+
+# ================= CANOPY (amber compound eye) =================
+rim = torus(0.5, 0.055, segs=56, rings=12) | scale(1.16, 1.86, 1) | move(0, 1.98, 0.415)
+  | mat("steel", color="#455063", metallic=0.88, roughness=0.28, wear=0.25)
+rim2 = torus(0.5, 0.025, segs=56, rings=10) | scale(1.24, 1.96, 1) | move(0, 1.98, 0.44)
+  | mat("steel", color="#1a212b", metallic=0.7, roughness=0.4)
+canopy = sphere(1, segs=64, rings=40) | scale(0.56, 0.93, 0.52) | move(0, 1.98, 0.36)
+  | mat("glass", color="#ffd089", transmission=1.0, roughness=0.03, ior=1.45, clearcoat=1)
+# inner amber cockpit shell (lit volume)
+glow = sphere(1, segs=40, rings=28) | scale(0.44, 0.76, 0.32) | move(0, 1.96, 0.24)
+  | mat("neon", color="#ffa233", emissive="#ff8a15", emission=0.62)
+core = sphere(1, segs=32, rings=20) | scale(0.27, 0.38, 0.19) | move(0, 1.90, 0.23)
+  | mat("neon", color="#ffdc8f", emissive="#ffc352", emission=2.4)
+# dark cockpit console and seat silhouettes inside the dome
+console = box(0.34, 0.36, 0.10) | bevel(vertical, 0.03, segs=2) | rot(18, 0, 0) | move(0, 2.36, 0.31)
+  | mat("steel", color="#2a1b0d", metallic=0.3, roughness=0.45)
+console_glow = box(0.26, 0.02, 0.05) | rot(18, 0, 0) | move(0, 2.31, 0.385)
+  | mat("neon", color="#ffd27a", emissive="#ffb347", emission=2.6)
+seat = box(0.30, 0.14, 0.42) | bevel(vertical, 0.04, segs=2) | rot(-14, 0, 0) | move(0, 1.62, 0.30)
+  | mat("steel", color="#231a10", metallic=0.25, roughness=0.5)
+headrest = sphere(1) | scale(0.10, 0.09, 0.13) | move(0, 1.55, 0.58)
+  | mat("steel", color="#231a10", metallic=0.25, roughness=0.5)
+
+# ================= WINGS =================
+# inner armored wing
+_win = [(0.44, 1.28), (1.88, 0.10), (1.55, -1.42), (0.44, -1.62)]
+wing_in = extrude2d(_win | fillet2d(0.07), -0.055, 0.055)
+  | mat("steel", color="#3a4553", metallic=0.62, roughness=0.42, wear=0.5, dirt=0.4, rough_var=0.3)
+wing_in = wing_in | mirror(x)
+win_panel_a = extrude2d([(0.62, 0.98), (1.28, 0.55), (1.42, 0.10), (0.64, 0.55)] | fillet2d(0.04), 0.056, 0.082)
+  | mirror(x) | mat("steel", color="#3f4b5a", metallic=0.66, roughness=0.42, wear=0.45, dirt=0.35)
+win_panel_b = extrude2d([(0.62, -0.55), (1.34, -0.60), (1.48, -1.22), (0.64, -1.36)] | fillet2d(0.04), 0.056, 0.082)
+  | mirror(x) | mat("steel", color="#3f4b5a", metallic=0.66, roughness=0.42, wear=0.45, dirt=0.35)
+# outer translucent membrane wing
+_wout = [(1.80, 0.16), (2.98, -0.56), (2.82, -1.24), (1.55, -1.42)]
+wing_out = extrude2d(_wout | fillet2d(0.06), -0.04, 0.04)
+  | mat("plastic", color="#79c2d0", metallic=0.05, roughness=0.07, transmission=0.42, clearcoat=1, emissive="#2a94a6", emission=0.06)
+wing_out = wing_out | mirror(x)
+# dark seam spar between armor and membrane + wingtip edging
+seam = tube([(1.86, 0.14, 0.06), (1.82, -0.3, 0.065), (1.76, -0.85, 0.065), (1.58, -1.42, 0.06)], 0.038, segs=10)
+  | mirror(x) | mat("steel", color="#1c222c", metallic=0.72, roughness=0.34)
+tipedge = tube([(1.84, 0.15, 0.05), (2.35, -0.18, 0.05), (2.96, -0.56, 0.04), (2.90, -0.9, 0.04), (2.80, -1.24, 0.04), (2.2, -1.35, 0.045), (1.58, -1.42, 0.05)], 0.03, segs=8)
+  | mirror(x) | mat("steel", color="#232b37", metallic=0.7, roughness=0.35)
+
+# wing membrane glowing vein network (white-cyan)
+def wv(pts, r=0.012) = tube(spline(pts, 6), r, segs=8) | mat("neon", color="#c8fff8", emissive="#7ff5e6", emission=1.7)
+wveins = join(
+  wv([(1.88, 0.10, 0.04), (2.20, -0.18, 0.045), (2.55, -0.52, 0.04), (2.82, -0.82, 0.035), (2.80, -1.15, 0.035)], 0.014),
+  wv([(2.20, -0.18, 0.045), (2.25, -0.55, 0.045), (2.30, -0.92, 0.04), (2.28, -1.25, 0.035)], 0.011),
+  wv([(2.55, -0.52, 0.04), (2.68, -0.70, 0.04), (2.83, -0.86, 0.035)], 0.010),
+  wv([(2.05, -0.98, 0.04), (2.25, -0.90, 0.04), (2.30, -0.92, 0.04)], 0.010),
+  wv([(2.05, -0.10, 0.04), (2.05, -0.45, 0.045), (2.02, -0.80, 0.04), (2.00, -1.10, 0.035), (1.90, -1.36, 0.035)], 0.011),
+  wv([(2.55, -0.52, 0.04), (2.62, -0.95, 0.038), (2.68, -1.18, 0.035)], 0.009)
+) | mirror(x)
+
+# wing panel lines (dark grooves on armor) + rivets
+def groove(pts, r=0.011) = tube(pts, r, segs=8)
+wing_grooves = join(
+  groove([(0.52, 1.05, 0.058), (1.10, 0.66, 0.06), (1.72, 0.22, 0.06)], 0.012),
+  groove([(0.52, 0.55, 0.06), (1.15, 0.25, 0.062), (1.75, -0.05, 0.062)], 0.012),
+  groove([(0.52, -0.95, 0.06), (1.10, -1.10, 0.062), (1.62, -1.28, 0.06)], 0.012),
+  groove([(1.16, -0.28, 0.062), (1.40, -0.66, 0.062), (1.55, -1.18, 0.06)], 0.012)
+) | mirror(x) | mat("steel", color="#131922", metallic=0.5, roughness=0.55)
+wing_riv = join(sphere(0.021, segs=10, rings=6, at=[(0.62 + 0.26 * i, 1.02 - 0.24 * i, 0.062) for i in range(4)]),
+                sphere(0.021, segs=10, rings=6, at=[(0.62 + 0.25 * i, -1.40 + 0.03 * i, 0.062) for i in range(4)]),
+                sphere(0.021, segs=10, rings=6, at=[(0.60, 0.80 - 0.30 * i, 0.062) for i in range(6)]))
+  | mirror(x) | mat("steel", color="#77859b", metallic=0.9, roughness=0.3)
+# round side intake pods at wing roots
+root_intake = cyl(0.155, 0.42, axis=y) | move(0.62, 0.62, -0.02) | mirror(x)
+  | mat("steel", color="#1e2530", metallic=0.75, roughness=0.33)
+root_lip = torus(0.145, 0.032, segs=28, rings=9) | rot(90, 0, 0) | move(0.62, 0.84, -0.02) | mirror(x)
+  | mat("steel", color="#5b697e", metallic=0.9, roughness=0.25)
+root_dark = cyl(0.12, 0.03, axis=y) | move(0.62, 0.86, -0.02) | mirror(x)
+  | mat("steel", color="#070a0f", metallic=0.3, roughness=0.4)
+
+# ================= TAIL FINS (canted twin, with membrane leading panel) =================
+_fin = [(0.0, 1.05), (1.20, 0.20), (1.30, -0.34), (0.0, -0.78)]
+fin = extrude2d(_fin | fillet2d(0.08), -0.05, 0.05) | rot(0, -58, 0) | move(0.33, -1.82, 0.24)
+  | mirror(x) | mat("steel", color="#3a4553", metallic=0.62, roughness=0.42, wear=0.45, dirt=0.35)
+_finm = [(0.16, 0.90), (1.10, 0.22), (1.16, -0.06), (0.16, 0.52)]
+finm = extrude2d(_finm | fillet2d(0.05), 0.054, 0.082) | rot(0, -58, 0) | move(0.33, -1.82, 0.24)
+  | mirror(x) | mat("plastic", color="#79c2d0", metallic=0.05, roughness=0.07, transmission=0.42, clearcoat=1, emissive="#2a94a6", emission=0.06)
+fin_vein = tube(spline([(0.42, -1.07, 0.66), (0.56, -1.28, 0.86), (0.72, -1.50, 1.06), (0.84, -1.68, 1.20)], 6), 0.012, segs=8)
+  | mirror(x) | mat("neon", color="#c8fff8", emissive="#7ff5e6", emission=1.7)
+fin_groove = tube([(0.44, -1.95, 0.72), (0.62, -2.10, 0.98), (0.78, -2.24, 1.20)], 0.012, segs=8)
+  | mirror(x) | mat("steel", color="#131922", metallic=0.5, roughness=0.55)
+
+# ================= ENGINE PODS (top rear pair) + DRAGONFLY SAIL BLADES =================
+_nac = [(0.0, -0.95), (0.18, -0.95), (0.25, -0.82), (0.23, 0.0), (0.27, 0.25), (0.23, 0.38), (0.28, 0.55), (0.26, 0.82), (0.20, 0.94), (0.0, 0.94)]
+nac = revolve(_nac, segs=36) | rot(-90, 0, 0) | move(0.68, -1.55, 0.68) | mirror(x)
+  | mat("steel", color="#2e3745", metallic=0.82, roughness=0.32, wear=0.35, dirt=0.25)
+# ribbed rings along the pod
+def ribat(y) = torus(0.245, 0.035, segs=32, rings=8) | rot(90, 0, 0) | move(0.68, y, 0.68)
+ribs = join(ribat(-0.68), ribat(-1.15), ribat(-2.18))
+  | mirror(x) | mat("steel", color="#10151d", metallic=0.75, roughness=0.38)
+# intake lip + glowing teal ring (front)
+ilip = torus(0.235, 0.05, segs=36, rings=10) | rot(90, 0, 0) | move(0.68, -0.60, 0.68) | mirror(x)
+  | mat("steel", color="#66748a", metallic=0.92, roughness=0.24)
+iglow = torus(0.165, 0.020, segs=36, rings=8) | rot(90, 0, 0) | move(0.68, -0.585, 0.68) | mirror(x)
+  | mat("neon", color="#9ffff2", emissive="#4fe8d8", emission=1.3)
+idark = cyl(0.16, 0.04, axis=y) | move(0.68, -0.595, 0.68) | mirror(x)
+  | mat("steel", color="#080c12", metallic=0.4, roughness=0.4)
+spinner = sphere(1) | scale(0.105, 0.15, 0.105) | move(0.68, -0.635, 0.68) | mirror(x)
+  | mat("steel", color="#3a4554", metallic=0.85, roughness=0.28)
+# rear nozzle cone + exhaust glow
+noz = cone(0.20, 0.29, 0.34) | rot(-90, 0, 0) | move(0.68, -2.66, 0.68) | mirror(x)
+  | mat("steel", color="#171c25", metallic=0.82, roughness=0.32)
+exh = cyl(0.20, 0.03, axis=y) | move(0.68, -2.84, 0.68) | mirror(x)
+  | mat("neon", color="#ff8a2c", emissive="#ff6f12", emission=3.0)
+# pod pylons
+pyl = box(0.24, 0.95, 0.34) | bevel(vertical, 0.05, segs=3) | move(0.47, -1.52, 0.52) | mirror(x)
+  | mat("steel", color="#252d39", metallic=0.68, roughness=0.4, wear=0.35)
+
+# --- dragonfly-like translucent sail blades extending back/up from pods ---
+def bx(s) = 0.68 + 0.72 * s
+def by(s) = -2.08 - 2.52 * s
+def bz(s) = 0.95 + 1.02 * s + 0.10 * sin(pi * s)
+def bw(s) = 0.03 + 0.36 * (sin(pi * clamp(s, 0.03, 0.97)) ** 0.6)
+def bpt(s, f, d=0) = (bx(s) + bw(s) * f * 0.94, by(s) + bw(s) * f * 0.34, bz(s) - bw(s) * f * 0.10 + d)
+blade = sheet([[bpt(s, f) for f in [-1, -0.5, 0, 0.5, 1]] for s in linspace(0, 1, 15)], t=0.032)
+  | mirror(x) | mat("plastic", color="#7fc8d6", metallic=0.05, roughness=0.06, transmission=0.45, clearcoat=1, emissive="#2a94a6", emission=0.12)
+def bvein(pts, r=0.013) = tube(pts, r, segs=8) | mirror(x) | mat("neon", color="#c8fff8", emissive="#7ff5e6", emission=1.9)
+blade_veins = join(
+  bvein([bpt(s, 0.0, 0.025) for s in linspace(0.03, 0.98, 12)], 0.015),
+  bvein([bpt(s, 0.55, 0.025) for s in linspace(0.08, 0.95, 10)], 0.011),
+  bvein([bpt(s, -0.55, 0.025) for s in linspace(0.08, 0.95, 10)], 0.011),
+  bvein([bpt(0.28, -0.85, 0.025), bpt(0.34, 0.0, 0.025), bpt(0.28, 0.85, 0.025)], 0.009),
+  bvein([bpt(0.50, -0.9, 0.025), bpt(0.56, 0.0, 0.025), bpt(0.50, 0.9, 0.025)], 0.009),
+  bvein([bpt(0.72, -0.8, 0.025), bpt(0.76, 0.0, 0.025), bpt(0.72, 0.8, 0.025)], 0.008),
+  bvein([bpt(0.88, -0.55, 0.025), bpt(0.90, 0.0, 0.025), bpt(0.88, 0.55, 0.025)], 0.007)
+)
+
+# ================= CENTRAL TAIL THRUSTER =================
+tailnoz = cone(0.17, 0.25, 0.30) | rot(-90, 0, 0) | move(0, -3.26, 0.02)
+  | mat("steel", color="#171c25", metallic=0.82, roughness=0.32)
+tailexh = cyl(0.17, 0.03, axis=y) | move(0, -3.42, 0.02)
+  | mat("neon", color="#ff8a2c", emissive="#ff6f12", emission=3.0)
+
+# ================= MANDIBLE PRONGS (mechanical, two pairs per side) =================
+def prong(pts, radii) = tube(spline(pts, 8), radii, segs=16) | mirror(x)
+mand_big = prong([(0.30, 2.55, -0.10), (0.52, 2.95, -0.14), (0.52, 3.30, -0.24), (0.34, 3.60, -0.42)],
+                 [0.105, 0.095, 0.07, 0.012])
+  | mat("steel", color="#9aa4b2", metallic=0.9, roughness=0.24, wear=0.2)
+mand_small = prong([(0.20, 2.70, -0.26), (0.34, 3.02, -0.32), (0.28, 3.30, -0.44)],
+                   [0.08, 0.06, 0.010])
+  | mat("steel", color="#8490a0", metallic=0.9, roughness=0.26, wear=0.2)
+mand_bracket = box(0.16, 0.30, 0.16) | bevel(vertical, 0.03, segs=2) | rot(-18, 0, 14) | move(0.36, 2.55, -0.08)
+  | mirror(x) | mat("steel", color="#242c38", metallic=0.75, roughness=0.35)
+mand_bracket2 = box(0.13, 0.25, 0.13) | bevel(vertical, 0.025, segs=2) | rot(-16, 0, 12) | move(0.26, 2.70, -0.22)
+  | mirror(x) | mat("steel", color="#242c38", metallic=0.75, roughness=0.35)
+
+# ================= BIOMASS SEAMS (purple) + CYAN CRACKS =================
+# belly biomass plate
+bellybio = sphere(1) | scale(0.42, 1.05, 0.16) | move(0, -0.30, -0.36)
+  | mat("skin", color="#7e365a", roughness=0.52, subsurface=0.35)
+# organic seams under canopy and along lower flank (tubes)
+bio1 = tube(spline([(0.56, 1.62, -0.08), (0.69, 1.20, -0.14), (0.74, 0.65, -0.19), (0.72, 0.05, -0.22)], 8), [0.10, 0.12, 0.11, 0.08], segs=12)
+  | mirror(x) | mat("skin", color="#6f2e52", roughness=0.52, subsurface=0.35)
+bio2 = tube(spline([(0.44, 1.40, -0.26), (0.56, 0.98, -0.30), (0.58, 0.45, -0.32)], 6), [0.08, 0.095, 0.06], segs=12)
+  | mirror(x) | mat("skin", color="#6f2f53", roughness=0.55, subsurface=0.3)
+biopatch = sphere(1) | scale(0.09, 0.46, 0.13) | move(0.73, 1.10, -0.04) | mirror(x)
+  | mat("skin", color="#6f2e52", roughness=0.52, subsurface=0.35)
+bio3 = tube(spline([(0.58, -0.55, -0.18), (0.56, -1.10, -0.14), (0.46, -1.70, -0.06)], 6), [0.085, 0.075, 0.04], segs=12)
+  | mirror(x) | mat("skin", color="#7e365a", roughness=0.52, subsurface=0.35)
+# small cyan bioluminescent cracks at seams
+crack1 = tube(spline([(0.56, 1.42, 0.02), (0.62, 1.30, -0.02), (0.68, 1.22, -0.08)], 4), 0.018, segs=8)
+  | mirror(x) | mat("neon", color="#7dfff0", emissive="#48e8d8", emission=3.0)
+crack2 = tube(spline([(0.64, 0.78, -0.14), (0.68, 0.62, -0.16), (0.67, 0.50, -0.20)], 4), 0.016, segs=8)
+  | mirror(x) | mat("neon", color="#7dfff0", emissive="#48e8d8", emission=3.0)
+crack3 = tube(spline([(0.56, -0.72, -0.06), (0.60, -0.86, -0.08), (0.60, -0.98, -0.12)], 4), 0.014, segs=8)
+  | mirror(x) | mat("neon", color="#7dfff0", emissive="#48e8d8", emission=3.0)
+
+# glowing hull seam vein along upper flank
+hvein = tube(spline([(0.50, 1.50, 0.14), (0.64, 1.02, 0.26), (0.72, 0.36, 0.30), (0.68, -0.35, 0.26),
+                     (0.58, -0.98, 0.24), (0.48, -1.62, 0.28)], 8), 0.019, segs=10)
+  | mirror(x) | mat("neon", color="#c8fff8", emissive="#7ff5e6", emission=1.9)
+
+# ================= RIVETS ON HULL / RIM =================
+hull_riv = join(
+  sphere(0.024, segs=10, rings=6, at=[(0.55, y, 0.33 - 0.02 * abs(y)) for y in [1.9, 1.65, 1.4, 1.15, 0.9, 0.65, 0.4, 0.15, -0.1, -0.35, -0.6, -0.85, -1.1, -1.35]]),
+  sphere(0.022, segs=10, rings=6, at=[(0.60 * cos(radians(a)), 1.98 + 0.93 * sin(radians(a)), 0.46) for a in range(0, 360, 30)])
+) | mirror(x) | mat("steel", color="#7d8ba1", metallic=0.92, roughness=0.28)
+# bolts on nose ring
+nose_riv = sphere(0.026, segs=10, rings=6, at=[(0.25 * cos(radians(a)), 3.38, -0.04 + 0.20 * sin(radians(a))) for a in range(0, 360, 45)])
+  | mat("steel", color="#7d8ba1", metallic=0.92, roughness=0.28)
+
+# ================= LIGHTING / CAMERA / RENDER =================
+world(top="#0d2233", horizon="#0a1a29", bottom="#040a12", strength=1.0)
+light("area", at=(-3.8, 5.2, 5.6), look=(0, 0.0, 0.2), power=760, size=3.5, color=(0.95, 0.97, 1.0))
+light("area", at=(6.0, 1.5, 2.8), look=(0, 0, 0.1), power=520, size=3.0, color=(0.72, 0.85, 0.94))
+light("area", at=(1.0, 6.0, 2.8), look=(0, 0.6, 0.3), power=320, size=2.2, color=(1.0, 0.82, 0.6))
+light("area", at=(4.5, 4.5, 3.0), look=(0, 0.2, 0.1), power=260, size=2.2, color=(0.85, 0.92, 1.0))
+light("area", at=(0, -5.5, 3.2), look=(0, -1.2, 0.4), power=560, size=2.6, color=(0.66, 0.82, 1.0))
+camera((5.8, 6.2, 5.4), (0, -0.30, 0.15), fov=31)
+render(size=(1920, 1080), spp=96, ground=false, bounces=10, bloom=0.10)

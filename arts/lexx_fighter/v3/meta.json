@@ -1,0 +1,72 @@
+{
+ "ok": true,
+ "out_dir": "C:\\ai\\3d\\output\\3d\\20270102_151512_photo_2027_01_02_15_12_35_quality",
+ "mode": "quality",
+ "seed": 42,
+ "ref": "C:\\ai\\3d\\output\\3d\\20270102_151512_photo_2027_01_02_15_12_35_quality\\ref.jpg",
+ "ref_seconds": 0,
+ "gen_seconds": 206.2800328731537,
+ "comfy_outputs": [
+  "20270102_151512_photo_2027_01_02_15_12_35_00001.glb"
+ ],
+ "files": {
+  "model": "C:\\ai\\3d\\output\\3d\\20270102_151512_photo_2027_01_02_15_12_35_quality\\model.glb",
+  "model_lite": "C:\\ai\\3d\\output\\3d\\20270102_151512_photo_2027_01_02_15_12_35_quality\\model_lite.glb",
+  "stl": "C:\\ai\\3d\\output\\3d\\20270102_151512_photo_2027_01_02_15_12_35_quality\\model.stl",
+  "preview": "C:\\ai\\3d\\output\\3d\\20270102_151512_photo_2027_01_02_15_12_35_quality\\preview.png",
+  "view_front": "C:\\ai\\3d\\output\\3d\\20270102_151512_photo_2027_01_02_15_12_35_quality\\view_front.png",
+  "view_side": "C:\\ai\\3d\\output\\3d\\20270102_151512_photo_2027_01_02_15_12_35_quality\\view_side.png",
+  "view_back": "C:\\ai\\3d\\output\\3d\\20270102_151512_photo_2027_01_02_15_12_35_quality\\view_back.png"
+ },
+ "info": {
+  "objects": 1,
+  "triangles": 699930,
+  "size": [
+   0.9107,
+   0.9954,
+   0.271
+  ],
+  "min": [
+   -0.4551,
+   -0.4983,
+   -0.1383
+  ],
+  "max": [
+   0.4556,
+   0.4971,
+   0.1327
+  ]
+ },
+ "post_seconds": 73.83869361877441,
+ "prompt": null,
+ "ref_prompt": null,
+ "source_image": "C:\\Users\\Maxim\\Downloads\\photo_2027-01-02_15-12-35.jpg",
+ "args": {
+  "cmd": "3d",
+  "keep_server": false,
+  "no_free": false,
+  "wait_vram": 0,
+  "timeout": 1800,
+  "prompt": null,
+  "image": "C:\\Users\\Maxim\\Downloads\\photo_2027-01-02_15-12-35.jpg",
+  "mode": "quality",
+  "seed": 42,
+  "res": 1536,
+  "tex": 4096,
+  "remesh": 768,
+  "faces_hq": 700000,
+  "octree": 256,
+  "steps": 0,
+  "cfg": 5.0,
+  "ref_size": 1024,
+  "ref_steps": 16,
+  "no_ref_suffix": false,
+  "no_post": false,
+  "lite_faces": 100000,
+  "stl": true,
+  "preview": true,
+  "samples": 32,
+  "preview_res": 1024,
+  "out": null
+ }
+}

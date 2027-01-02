@@ -1,0 +1,5 @@
+outs:
+- md5: dbc983b817a0fabead38b41c787529fe
+  size: 35517120
+  hash: md5
+  path: model_lite.glb
